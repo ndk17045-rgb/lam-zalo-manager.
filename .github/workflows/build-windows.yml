@@ -1,0 +1,46 @@
+
+name: Build LAM ZALO MANAGER Windows EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract source ZIP
+        shell: pwsh
+        run: |
+          Expand-Archive `
+            -Path "Lam_Zalo_Manager_ULTRA_MAX_2027_V2.1_Windows_Source.zip" `
+            -DestinationPath "source" `
+            -Force
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          cd source/Lam_Zalo_Manager_V2.1
+          npm install
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          cd source/Lam_Zalo_Manager_V2.1
+          npm run dist:win
+
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: LAM-ZALO-MANAGER-WINDOWS-V2.1
+          path: source/Lam_Zalo_Manager_V2.1/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
